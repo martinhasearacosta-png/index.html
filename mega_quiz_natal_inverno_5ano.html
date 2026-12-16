@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mega Quiz de Natal e Inverno — 5.º ano</title>
+<style>
+:root{--green:#145b43;--red:#bd3445;--cream:#fffaf0;--gold:#f2c65d;--ink:#20352d}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:linear-gradient(145deg,#e7f5ed,#fff4e8);display:flex;align-items:center;justify-content:center;padding:22px}
+main{width:min(900px,100%);background:var(--cream);border:5px solid var(--green);border-radius:26px;box-shadow:0 15px 40px #173b2b25;overflow:hidden}
+header{background:var(--green);color:white;text-align:center;padding:25px 20px}
+header h1{font-size:clamp(1.7rem,4vw,2.7rem);margin:0 0 8px}
+header p{margin:0;font-size:1.1rem}
+.content{padding:clamp(18px,4vw,36px)}
+.topline{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-weight:bold;margin-bottom:12px}
+.track{height:13px;background:#e4e9e3;border-radius:20px;overflow:hidden;margin-bottom:25px}
+.fill{height:100%;width:0;background:var(--gold);transition:width .25s}
+h2{font-size:clamp(1.35rem,3vw,2rem);line-height:1.3;margin:0 0 22px}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.answer{border:3px solid #d6e1d8;border-radius:15px;background:white;padding:18px 16px;text-align:left;font-size:clamp(1rem,2.2vw,1.25rem);font-weight:bold;cursor:pointer;color:var(--ink);min-height:76px;transition:.15s}
+.answer:hover:not(:disabled){border-color:var(--green);transform:translateY(-2px)}
+.answer:focus-visible,button:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
+.answer.correct{background:#dff4e5;border-color:#21834c}
+.answer.wrong{background:#ffe3e3;border-color:#c63b45}
+.answer:disabled{cursor:default}
+.feedback{margin-top:18px;padding:15px;border-radius:12px;font-size:1.08rem;line-height:1.45;display:none}
+.feedback.show{display:block}
+.feedback.good{background:#e2f5e7}
+.feedback.bad{background:#ffebeb}
+.actions{display:flex;justify-content:flex-end;margin-top:22px}
+button.primary{border:0;border-radius:12px;background:var(--red);color:white;padding:14px 24px;font-size:1.1rem;font-weight:bold;cursor:pointer}
+button.primary:hover{filter:brightness(.93)}
+button.primary:disabled{opacity:.45;cursor:not-allowed}
+.center{text-align:center}
+.score{font-size:clamp(2.5rem,7vw,4.5rem);font-weight:800;color:var(--green);margin:10px 0}
+.result-emoji{font-size:3.5rem}
+.small{color:#53665c;font-size:.98rem}
+footer{text-align:center;padding:0 20px 22px;color:#63766b}
+@media(max-width:600px){.answers{grid-template-columns:1fr}.answer{min-height:62px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>🎄 Mega Quiz de Natal e Inverno ☃️</h1>
+  <p>Desafio de conhecimentos — 5.º ano</p>
+</header>
+<section class="content" id="quiz">
+  <div class="topline"><span id="counter">Pergunta 1 de 10</span><span id="score">⭐ 0 pontos</span></div>
+  <div class="track"><div class="fill" id="progress"></div></div>
+  <h2 id="question"></h2>
+  <div class="answers" id="answers"></div>
+  <div class="feedback" id="feedback" aria-live="polite"></div>
+  <div class="actions"><button class="primary" id="next" disabled>Próxima pergunta →</button></div>
+</section>
+<section class="content center" id="result" hidden>
+  <div class="result-emoji">🎉🎅❄️</div>
+  <h2>Terminaste o quiz!</h2>
+  <div class="score" id="finalScore">0 / 100 pontos</div>
+  <p id="message"></p>
+  <p class="small" id="detail"></p>
+  <button class="primary" id="restart">Jogar novamente ↻</button>
+</section>
+<footer>✨ Lê com atenção, escolhe a resposta e diverte-te a aprender! ✨</footer>
+</main>
+<script>
+const questions = [
+ {q:"Em que dia se celebra o Natal?",a:["24 de dezembro","25 de dezembro","31 de dezembro","1 de janeiro"],c:1,why:"O Natal celebra-se a 25 de dezembro. O dia 24 é a véspera de Natal."},
+ {q:"Qual é a estação do ano que começa em dezembro no hemisfério norte?",a:["Primavera","Verão","Outono","Inverno"],c:3,why:"No hemisfério norte, o inverno começa em dezembro."},
+ {q:"Que personagem é tradicionalmente associada à entrega de presentes no Natal?",a:["Pai Natal","Coelhinho da Páscoa","Rei Mago","São Martinho"],c:0,why:"O Pai Natal é uma personagem tradicionalmente associada à entrega de presentes."},
+ {q:"A neve é formada por cristais de gelo.",a:["Verdadeiro","Falso"],c:0,why:"Os flocos de neve formam-se a partir de cristais de gelo."},
+ {q:"Qual destas plantas é muito usada como decoração de Natal?",a:["Girassol","Poinsétia (estrela-de-Natal)","Tulipa","Lavanda"],c:1,why:"A poinsétia também é conhecida como estrela-de-Natal e é muito usada nesta época."},
+ {q:"Quais destes animais podem viver em regiões muito frias? Escolhe a opção que inclui todos os três.",a:["Urso-polar, pinguim-imperador e raposa-do-ártico","Camelo, leão e raposa-do-ártico","Urso-polar, camelo e pinguim-imperador","Pinguim-imperador, camelo e leão"],c:0,why:"O urso-polar, o pinguim-imperador e a raposa-do-ártico estão adaptados a ambientes muito frios."},
+ {q:"Como se chama a refeição tradicional da noite de 24 de dezembro?",a:["Noite de Reis","Noite de São João","Consoada","Passagem de Ano"],c:2,why:"A Consoada é a celebração e refeição familiar da noite de Natal."},
+ {q:"No hemisfério norte, o Natal acontece durante o verão.",a:["Verdadeiro","Falso"],c:1,why:"Em Portugal e no restante hemisfério norte, dezembro acontece durante o inverno."},
+ {q:"Qual destes alimentos é tradicional em muitas mesas portuguesas na Consoada?",a:["Bacalhau com batatas e couves","Gelado de verão","Hambúrguer","Massa com molho de tomate"],c:0,why:"O bacalhau com batatas e couves é uma tradição de Natal em muitas famílias portuguesas."},
+ {q:"Como se chama a passagem da água do estado líquido ao estado sólido por causa do frio?",a:["Evaporação","Condensação","Fusão","Solidificação"],c:3,why:"Na solidificação, um líquido passa ao estado sólido. É o que acontece quando a água congela."}
+];
+let index=0, points=0, answered=false;
+const $=id=>document.getElementById(id);
+function render(){
+ const item=questions[index];answered=false;
+ $("counter").textContent=`Pergunta ${index+1} de ${questions.length}`;
+ $("score").textContent=`⭐ ${points} pontos`;
+ $("progress").style.width=`${index/questions.length*100}%`;
+ $("question").textContent=item.q;
+ $("answers").innerHTML="";
+ item.a.forEach((label,i)=>{
+   const b=document.createElement("button");b.className="answer";b.textContent=String.fromCharCode(65+i)+". "+label;
+   b.addEventListener("click",()=>choose(i));$("answers").appendChild(b);
+ });
+ $("feedback").className="feedback";$("feedback").textContent="";
+ $("next").disabled=true;$("next").textContent=index===questions.length-1?"Ver resultado →":"Próxima pergunta →";
+}
+function choose(choice){
+ if(answered)return;answered=true;
+ const item=questions[index], buttons=[...$("answers").children], correct=choice===item.c;
+ if(correct)points+=10;
+ buttons.forEach((b,i)=>{b.disabled=true;if(i===item.c)b.classList.add("correct");else if(i===choice)b.classList.add("wrong")});
+ $("score").textContent=`⭐ ${points} pontos`;
+ $("feedback").textContent=(correct?"🎉 Muito bem! Ganhaste 10 pontos. ":"💡 Não foi desta vez. ")+item.why;
+ $("feedback").className="feedback show "+(correct?"good":"bad");
+ $("next").disabled=false;
+}
+function finish(){
+ $("quiz").hidden=true;$("result").hidden=false;
+ $("progress").style.width="100%";$("finalScore").textContent=`${points} / 100 pontos`;
+ $("detail").textContent=`Acertaste em ${points/10} de ${questions.length} perguntas.`;
+ $("message").textContent=points===100?"Incrível! És um verdadeiro especialista em Natal e Inverno!":points>=70?"Excelente trabalho! Sabes imenso sobre o Natal e o Inverno!":points>=40?"Muito bem! Continua a aprender e a descobrir curiosidades.":"Bom esforço! Volta a jogar e tenta melhorar a tua pontuação.";
+}
+$("next").addEventListener("click",()=>{if(index<questions.length-1){index++;render()}else finish()});
+$("restart").addEventListener("click",()=>{index=0;points=0;$("result").hidden=true;$("quiz").hidden=false;render()});
+render();
+</script>
+</body>
+</html>
